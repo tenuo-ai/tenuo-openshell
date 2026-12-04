@@ -2508,9 +2508,9 @@ dependencies = [
 
 [[package]]
 name = "tenuo"
-version = "0.3.9"
+version = "0.3.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9402bd5ed27479b23605766aee73320d04b5d77224a52a9e93972659c05afa36"
+checksum = "247c06c307acc62a197a604bdedb066fa95496f25e063cb12e0477a02d1b6f38"
 dependencies = [
  "base64 0.23.1",
  "chrono",
