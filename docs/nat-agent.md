@@ -377,8 +377,9 @@ The MCP server is still reachable only through the Tenuo agent.
 
 Run the agent on `/etc/tenuo-nat/nim.yml`. It is `scripted.yml` with NAT's
 `nim` model, `nvidia/nemotron-3.5-lightning-30b-a3b`, which reads
-`NVIDIA_API_KEY`. Its configuration disables thinking mode so NAT's textual
-ReAct parser receives actions in the normal response content:
+`NVIDIA_API_KEY`. Its configuration enables NAT's native tool calling so tool arguments arrive
+as structured JSON. Thinking mode is disabled so final answers stay in normal
+response content:
 
 ```bash
 tenuo-openshell demo agent --workflow nim "Payments is failing in staging. Investigate and fix it."
