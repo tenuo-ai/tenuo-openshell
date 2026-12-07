@@ -765,13 +765,14 @@ mcp_client_run() {
   local output="$RUN_DIR/mcp-client-$sandbox.json"
   local before start end decision_us line
   if [[ "$run" == "openshell+tenuo" ]]; then
+    # The fixture parent starts at 300s; leave time for earlier checks.
     bounded_tool "tenuo-openshell provision" "$sandbox" \
       env -u OPENSHELL_SANDBOX_POLICY "$TENUO_TARGET/debug/tenuo-openshell" provision \
         --sandbox "$sandbox" \
         --parent-key "$FIXTURE_DIR/signers/task-a/key" \
         --parent-warrant "$FIXTURE_DIR/warrants/task-a.cbor" \
         --capabilities '{"read_logs": {"service": "payments", "environment": "staging"}, "restart_service": {"service": "payments", "environment": "staging", "replicas": {"range": {"max": 5}}}}' \
-        --ttl 300 \
+        --ttl 120 \
         --openshell "$CLI_BIN" \
         --gateway-endpoint "$GATEWAY_ENDPOINT" >>"$SETUP_LOG" 2>&1 || fail "provision the sandbox holder"
     before="$(wc -l <"$MIDDLEWARE_LOG")"
@@ -893,7 +894,7 @@ subagent_delegation() {
 
   public="$(sandbox_agent "$SANDBOX_NAME" "$child_dir" keygen | tail -1)"
   [[ "$public" =~ ^[0-9a-f]{64}$ ]] || fail "sub-agent holder key"
-  chain="$(sandbox_agent "$SANDBOX_NAME" "" delegate --child-pub "$public" --tools read_logs --ttl 300 --terminal | tail -1)"
+  chain="$(sandbox_agent "$SANDBOX_NAME" "" delegate --child-pub "$public" --tools read_logs --ttl 60 --terminal | tail -1)"
   [[ -n "$chain" ]] || fail "parent agent delegated to the sub-agent"
   sandbox_agent "$SANDBOX_NAME" "$child_dir" install-warrant "$chain" >/dev/null || fail "sub-agent warrant install"
 
@@ -925,7 +926,7 @@ subagent_delegation() {
       --from-sandbox "$SANDBOX_NAME" \
       --to-sandbox "$CHILD_SANDBOX_NAME" \
       --tools read_logs \
-      --ttl 600 \
+      --ttl 60 \
       --openshell "$CLI_BIN" \
       --gateway-endpoint "$GATEWAY_ENDPOINT" >>"$SETUP_LOG" 2>&1 || fail "cross-sandbox delegation"
   output="$RUN_DIR/cross-sandbox-read.out"

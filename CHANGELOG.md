@@ -13,6 +13,8 @@ All notable changes will be documented here. The format follows
 - MCP fuzz assertions validate JSON syntax without interpreting literal
   `$serde_json::private::RawValue` keys as serde internals. Production parsing
   already preserves these keys; a regression test covers that behavior.
+- E2E child warrants request shorter lifetimes than their parents, leaving
+  room for elapsed test time under strict attenuation checks.
 - Real-model NAT workflows enable native tool calling to preserve structured
   restart arguments through schema validation.
 - Upstream discovery follows OpenShell's move to `ai-openshell/openshell` and
