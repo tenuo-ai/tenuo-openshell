@@ -1,0 +1,18 @@
+{
+  "id": 11,
+  "js#onrpc": "2.0",
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "tenuo": {
+        "signature": "FIkKXcblNZDl5bfizYFgCStevkRZ5YQ8_HofUre0uqK5DHyb5bjDAgA2xvZCA-ZK3wWu28fJn-OE9Ua1_n7a5CEf1Aws"
+      }
+    },
+    "arguments": {
+      "$serde_json::private::RawValue": "staging",
+      "replicas": 3,
+      "service": "payments"
+    },
+    "name": "restart_service"
+  }
+}

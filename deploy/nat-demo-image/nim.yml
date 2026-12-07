@@ -20,13 +20,15 @@ llms:
     model_name: nvidia/nemotron-3.5-lightning-30b-a3b
     temperature: 0.0
     max_tokens: 1024
-    # NAT's textual ReAct parser needs the action in normal response content.
+    # Keep final answers in normal response content.
     model_kwargs:
       chat_template_kwargs:
         enable_thinking: false
 
 workflow:
   _type: react_agent
+  # Send structured tool schemas and arguments through the NIM tool API.
+  use_native_tool_calling: true
   tool_names: [ops]
   llm_name: nim
   verbose: true
@@ -38,4 +40,6 @@ workflow:
   additional_instructions: >-
     A tool error that says "Authorization denied" or "Approval required" is
     final for this task. Do not retry the call with other arguments. Report
-    the error in your Final Answer.
+    the error in your Final Answer. Use native tool calls with structured
+    arguments. If using textual Action Input, supply a JSON object with
+    double-quoted keys, never Python keyword arguments or None for these tools.

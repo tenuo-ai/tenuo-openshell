@@ -192,7 +192,7 @@ fn check_allowed(
     body: &[u8],
     replacement: Option<Vec<u8>>,
 ) {
-    let document: Value = serde_json::from_slice(body).expect("allowed body is JSON");
+    let document: Value = literal_json(body).expect("allowed body is JSON");
     let object = document.as_object().expect("allowed body is an object");
     let permissive = sandbox_id == "sbx-permissive";
     let Some(method) = object.get("method") else {
@@ -225,7 +225,7 @@ fn check_allowed(
         MetaMode::Preserve => assert!(replacement.is_none()),
         MetaMode::Strip => {
             let forwarded = replacement.expect("stripped body");
-            let forwarded: Value = serde_json::from_slice(&forwarded).expect("forwarded JSON");
+            let forwarded: Value = literal_json(&forwarded).expect("forwarded JSON");
             assert!(forwarded.pointer("/params/_meta/tenuo").is_none());
             assert_eq!(forwarded["params"]["name"], "read_logs");
             assert_eq!(forwarded["params"]["arguments"], read_arguments());
@@ -245,4 +245,12 @@ fn lifecycle(method: &str) -> bool {
             | "resources/templates/list"
             | "prompts/list"
     )
+}
+
+// Value deserialization interprets serde_json's private RawValue/Number keys
+// when those features are unified into the build. They are ordinary MCP keys.
+// Validate syntax independently as RawValue, then inspect literal object keys.
+fn literal_json(bytes: &[u8]) -> Result<Value, Box<dyn std::error::Error>> {
+    let raw: Box<serde_json::value::RawValue> = serde_json::from_slice(bytes)?;
+    Ok(tenuo::parse_json_strict(raw.get())?)
 }

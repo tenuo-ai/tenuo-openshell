@@ -57,6 +57,17 @@ comments on the open one. The next passing run comments and closes it. Only the
 `report` job can write issues. Pull requests that change the workflow or its
 scripts run the checks without touching the issue.
 
+### Registry migration
+
+Upstream discovery uses `ai-openshell/openshell` and its GHCR namespace.
+Registry authentication, rate-limit, and server errors fail immediately;
+only an HTTP 404 is treated as an unpublished commit tag. As of 2026-12-07,
+anonymous access to the new supervisor and sandbox repositories returns 401.
+The verified v0.1.5 pin and its original digest-pinned images remain unchanged
+until the newer release passes E2E. Version and protocol drift remain failures,
+including upstream's new HTTP hook services; changing discovery does not certify
+compatibility with those APIs.
+
 ## Moving a range
 
 A range or pin moves in one pull request, after the jobs pass against the new

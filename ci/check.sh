@@ -9,6 +9,7 @@ cmp -s LICENSE python/nemo-agent-toolkit-tenuo/LICENSE || {
   exit 1
 }
 
+python3 ci/test_upstream_images.py
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 # fmt and clippy cover the fuzz crate; test and build use the default members,

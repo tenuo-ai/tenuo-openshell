@@ -6,6 +6,20 @@ All notable changes will be documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- E2E destination setup uses Python 3.12 through uv, independent of the runner's
+  system Python, to stay within NeMo Agent Toolkit's supported range.
+- MCP fuzz assertions validate JSON syntax without interpreting literal
+  `$serde_json::private::RawValue` keys as serde internals. Production parsing
+  already preserves these keys; a regression test covers that behavior.
+- E2E child warrants request shorter lifetimes than their parents, leaving
+  room for elapsed test time under strict attenuation checks.
+- Real-model NAT workflows enable native tool calling to preserve structured
+  restart arguments through schema validation.
+- Upstream discovery follows OpenShell's move to `ai-openshell/openshell` and
+  distinguishes registry access failures from missing commit tags.
+
 ### Added
 
 - A [compatibility matrix](docs/compatibility-matrix.md): the supported

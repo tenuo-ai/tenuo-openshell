@@ -20,9 +20,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REPO="NVIDIA/OpenShell"
+REPO="ai-openshell/openshell"
 REGISTRY="ghcr.io"
-IMAGE_PREFIX="nvidia/openshell"
+IMAGE_PREFIX="ai-openshell/openshell"
 # OpenShell's main-branch CI tags both images with the full commit SHA as soon
 # as they are built, and moves `dev` only after its integration suite passes.
 # A just-pushed commit has no images yet, so resolve walks back this far.
@@ -63,19 +63,25 @@ raw_file() {
 image_digest() {
   local repository="$1" tag="$2" token
   token="$(curl -fsSL --retry 3 "https://$REGISTRY/token?scope=repository:$IMAGE_PREFIX/$repository:pull" | jq -er .token)" \
-    || die "could not get an anonymous $REGISTRY token for $IMAGE_PREFIX/$repository"
-  curl -fsS --retry 3 --head \
+    || { echo "could not get an anonymous $REGISTRY token for $IMAGE_PREFIX/$repository" >&2; return 2; }
+  local headers status
+  headers="$(curl -sS --retry 3 --head \
     --header "Authorization: Bearer $token" \
     --header "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
-    "https://$REGISTRY/v2/$IMAGE_PREFIX/$repository/manifests/$tag" 2>/dev/null \
-    | tr -d '\r' | awk 'tolower($1) == "docker-content-digest:" { print $2 }'
+    "https://$REGISTRY/v2/$IMAGE_PREFIX/$repository/manifests/$tag")" || return 2
+  status="$(awk '/^HTTP\// { code=$2 } END { print code }' <<<"$headers")"
+  case "$status" in
+    200) tr -d '\r' <<<"$headers" | awk 'tolower($1) == "docker-content-digest:" { print $2 }' ;;
+    404) return 1 ;;
+    *) echo "registry returned HTTP $status for $IMAGE_PREFIX/$repository:$tag" >&2; return 2 ;;
+  esac
 }
 
 # Print the KEY=value lines for COMMIT, or return 1 when either image is missing.
 images_for() {
   local commit="$1" supervisor sandbox
-  supervisor="$(image_digest supervisor "$commit")"
-  sandbox="$(image_digest sandbox "$commit")"
+  supervisor="$(image_digest supervisor "$commit")" || return $?
+  sandbox="$(image_digest sandbox "$commit")" || return $?
   [[ -n "$supervisor" && -n "$sandbox" ]] || return 1
   printf 'OPENSHELL_COMMIT=%s\n' "$commit"
   printf 'TENUO_DEMO_SUPERVISOR_IMAGE=%s/%s/supervisor:%s@%s\n' "$REGISTRY" "$IMAGE_PREFIX" "$commit" "$supervisor"
@@ -89,7 +95,7 @@ cmd_images() {
 }
 
 cmd_resolve() {
-  local ref="${1:-main}" commits commit tip skipped=0
+  local ref="${1:-main}" commits commit tip status skipped=0
   commits="$(github_api "commits?sha=$ref&per_page=$RESOLVE_DEPTH" | jq -er '.[].sha')" \
     || die "could not list OpenShell commits on $ref"
   tip="$(head -1 <<<"$commits")"
@@ -99,6 +105,9 @@ cmd_resolve() {
         echo "OpenShell $ref tip $tip has no published images yet; using $commit, $skipped commit(s) behind" >&2
       fi
       return 0
+    else
+      status=$?
+      [[ "$status" == 1 ]] || die "could not inspect upstream images; registry access failed (not a missing commit tag)"
     fi
     skipped=$((skipped + 1))
   done
