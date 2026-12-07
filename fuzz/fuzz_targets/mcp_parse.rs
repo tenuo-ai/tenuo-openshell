@@ -28,8 +28,8 @@ fuzz_target!(|body: &[u8]| {
             continue;
         };
         // An accepted body is one JSON object without repeated keys, so
-        // serde_json must parse it to the same value.
-        let document: Value = serde_json::from_slice(body).expect("accepted body is JSON");
+        // its literal JSON interpretation must agree.
+        let document: Value = literal_json(body).expect("accepted body is JSON");
         let object = document.as_object().expect("accepted body is an object");
         let method = object.get("method").and_then(Value::as_str);
         match request {
@@ -44,7 +44,7 @@ fuzz_target!(|body: &[u8]| {
                 assert_eq!(parsed, document);
                 assert_eq!(tenuo.as_ref(), document.pointer("/params/_meta/tenuo"));
                 let stripped = mcp::strip_tenuo(&parsed).expect("strip");
-                let stripped: Value = serde_json::from_slice(&stripped).expect("stripped JSON");
+                let stripped: Value = literal_json(&stripped).expect("stripped JSON");
                 assert!(stripped.pointer("/params/_meta/tenuo").is_none());
             }
             McpRequest::PassThrough => {
@@ -75,4 +75,12 @@ fn lifecycle(method: &str) -> bool {
             | "resources/templates/list"
             | "prompts/list"
     )
+}
+
+// Value deserialization interprets serde_json's private RawValue/Number keys
+// when those features are unified into the build. They are ordinary MCP keys.
+// Validate syntax independently as RawValue, then inspect literal object keys.
+fn literal_json(bytes: &[u8]) -> Result<Value, Box<dyn std::error::Error>> {
+    let raw: Box<serde_json::value::RawValue> = serde_json::from_slice(bytes)?;
+    Ok(tenuo::parse_json_strict(raw.get())?)
 }

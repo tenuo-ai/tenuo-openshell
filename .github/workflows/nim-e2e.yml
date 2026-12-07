@@ -21,6 +21,8 @@ on:
     paths:
       - .github/workflows/nim-e2e.yml
       - deploy/nat-demo-image/nim.yml
+      - examples/nemo-agent-toolkit/workflow.yml
+      - ci/test_nim_agent.py
       - deploy/demo-image/tenuo-demo-mcp
   schedule:
     - cron: "17 7 * * 1"
@@ -118,6 +120,12 @@ jobs:
             echo "TENUO_QS_DEMO_IMAGE=tenuo-openshell-demo:candidate"
             echo "TENUO_QS_NAT_IMAGE=tenuo-openshell-nat-demo:candidate"
           } >>"$GITHUB_ENV"
+
+      - name: Check structured agent tool calls without a model key
+        if: env.BUILD == 'true'
+        run: |
+          docker run --rm --entrypoint python3 -v "$PWD:/work:ro" \
+            tenuo-openshell-nat-demo:candidate /work/ci/test_nim_agent.py
 
       # The only step with the key. No `set -x`: the script never prints it.
       - name: Run the NeMo Agent Toolkit guide with a real model

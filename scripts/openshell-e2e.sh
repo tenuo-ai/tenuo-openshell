@@ -580,9 +580,10 @@ prepare_destination_python() {
     DEMO_PYTHON="$TENUO_DEMO_PYTHON"
     return
   fi
-  python3 -m venv "$RUN_DIR/py"
-  "$RUN_DIR/py/bin/python" -m pip install -q 'tenuo[a2a]==0.3.8' 'uvicorn>=0.30,<1' 'nvidia-nat-core>=1.8,<1.10'
-  "$RUN_DIR/py/bin/python" -m pip install -q --no-deps "$ROOT/python/nemo-agent-toolkit-tenuo"
+  # NAT supports Python 3.11–3.13; ubuntu-latest's system Python may be newer.
+  uv venv --python 3.12 "$RUN_DIR/py"
+  uv pip install --python "$RUN_DIR/py/bin/python" -q 'tenuo[a2a]==0.3.8' 'uvicorn>=0.30,<1' 'nvidia-nat-core>=1.8,<1.10'
+  uv pip install --python "$RUN_DIR/py/bin/python" -q --no-deps "$ROOT/python/nemo-agent-toolkit-tenuo"
   DEMO_PYTHON="$RUN_DIR/py/bin/python"
 }
 
@@ -1304,7 +1305,7 @@ run_timing() {
     >"$RESULTS_DIR/evidence/manifest.json"
 }
 
-for command in cargo curl git jq nc openssl python3 "$COMPUTE_DRIVER"; do
+for command in cargo curl git jq nc openssl python3 uv "$COMPUTE_DRIVER"; do
   require_command "$command"
 done
 require_supported_runtime

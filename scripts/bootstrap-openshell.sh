@@ -23,7 +23,7 @@ fi
 if [[ ! -d "$CHECKOUT/.git" ]]; then
   mkdir -p "$CHECKOUT"
   git init -q "$CHECKOUT"
-  git -C "$CHECKOUT" remote add origin https://github.com/NVIDIA/OpenShell.git
+  git -C "$CHECKOUT" remote add origin https://github.com/ai-openshell/openshell.git
 fi
 
 if [[ -z "$REF" ]]; then

@@ -67,7 +67,7 @@ def crate_versions(name: str) -> list[Version]:
 
 
 def openshell_releases() -> list[str]:
-    data = get_json("https://api.github.com/repos/NVIDIA/OpenShell/releases?per_page=30")
+    data = get_json("https://api.github.com/repos/ai-openshell/openshell/releases?per_page=30")
     return [r["tag_name"] for r in data if not r["draft"] and not r["prerelease"] and re.fullmatch(r"v\d+\.\d+\.\d+", r["tag_name"])]
 
 
